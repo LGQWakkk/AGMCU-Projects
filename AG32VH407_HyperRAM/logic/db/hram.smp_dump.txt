@@ -1,0 +1,16 @@
+
+State Machine - |hram|hram_ip:macro_inst|ahb2hbus:u_ahb2hbus|hbus_state
+Name hbus_state.HBUS_READY hbus_state.HBUS_READ hbus_state.HBUS_WRITE hbus_state.HBUS_LATENCY hbus_state.HBUS_CA hbus_state.HBUS_IDLE 
+hbus_state.HBUS_IDLE 0 0 0 0 0 0 
+hbus_state.HBUS_CA 0 0 0 0 1 1 
+hbus_state.HBUS_LATENCY 0 0 0 1 0 1 
+hbus_state.HBUS_WRITE 0 0 1 0 0 1 
+hbus_state.HBUS_READ 0 1 0 0 0 1 
+hbus_state.HBUS_READY 1 0 0 0 0 1 
+
+State Machine - |hram|hram_ip:macro_inst|ahb2hbus:u_ahb2hbus|ahb_state
+Name ahb_state.HBUS_CA ahb_state.HBUS_IDLE ahb_state.HBUS_READ ahb_state.HBUS_WRITE 
+ahb_state.HBUS_IDLE 0 0 0 0 
+ahb_state.HBUS_CA 1 1 0 0 
+ahb_state.HBUS_WRITE 0 1 0 1 
+ahb_state.HBUS_READ 0 1 1 0 

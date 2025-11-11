@@ -1,0 +1,1038 @@
+> alta::tcl_whisper "Cmd : [alta::prog_path] [alta::prog_version]([alta::prog_subversion])\n"
+Cmd : C:/Wakkk/Practice2024/2025FPGA/AG32VF407/PIO/AgRV_pio/packages/tool-agrv_logic/bin/af.exe 2025.04.b0(065fa2db)
+> alta::tcl_whisper "Args : [string map {\{ \" \} \"} $tcl_cmd_args]\n"
+Args : -X "set QUARTUS_SDC true" -X "set FITTING Auto" -X "set FITTER full" -X "set EFFORT high" -X "set HOLDX default" -X "set SKEW   basic" -X "set MODE QUARTUS" -X "set FLOW ALL" -F ./af_run.tcl
+> 
+> set_seed_rand $SEED
+> set ar_timing_derate ${TIMING_DERATE}
+> 
+> date_time
+Mon Nov 10 23:38:50 2025
+> if { [file exists [file join . ${DESIGN}.pre.asf]] } {
+  alta::tcl_highlight "Using pre-ASF file ${DESIGN}.pre.asf.\n"
+  source [file join . ${DESIGN}.pre.asf]
+}
+Using pre-ASF file hram.pre.asf.
+> # pio_begin  >>>>>> DO NOT MODIFY THIS SECTION! >>>>>>
+> set BOARD_PLL_CLKIN PIN_HSE
+> set db_io_name_priority False
+> set ip_pll_vco_lowpower true
+> set_global_assignment -name ON_CHIP_BITSTREAM_DECOMPRESSION "ON"
+> # pio_end    <<<<<< DO NOT MODIFY THIS SECTION! <<<<<<
+> ##
+> 
+> 
+> set LOAD_DB    false
+> set LOAD_PLACE false
+> set LOAD_ROUTE false
+> set LOAD_PACK false
+> if { $FLOW == "LOAD" || $FLOW == "CHECK" || $FLOW == "PROBE" } {
+  set LOAD_DB    true
+  set LOAD_PLACE true
+  set LOAD_ROUTE true
+} elseif { $FLOW == "R" || $FLOW == "ROUTE" } {
+  set LOAD_DB    true
+  set LOAD_PLACE true
+} elseif { $FLOW == "PR" || $FLOW == "PLACE_AND_ROUTE" } {
+  set LOAD_DB    false
+  set LOAD_PACK  true
+}
+> 
+> set ORIGINAL_QSF "./hram.qsf"
+> set ORIGINAL_PIN ""
+> 
+> #################################################################################
+> 
+> # The default SDC file is ${DESIGN}.sdc 
+> set sdc_file $SDC_FILE
+> if { $sdc_file == "" } {
+  set sdc_file [file join . ${DESIGN}.adc]
+  if { ! [file exists $sdc_file] } { set sdc_file [file join . ${DESIGN}.sdc]; }
+}
+> # No default VE file is not specified
+> set ve_file $VEX_FILE
+> 
+> while (1) {
+
+if { $FLOW == "SKIP" } { break }
+
+if { [info exists CORNER] } { set_mode -corner $CORNER; }
+
+eval "load_architect ${no_route} -type ${DEVICE} 1 1 1000 1000"
+foreach ip_file $IP_FILES { read_ip $ip_file; }
+
+
+if { $FLOW == "GEN" } {
+  if { ! [info exists CONFIG_BITS] } {
+    set CONFIG_BITS [file join ${RESULT_DIR} ${DESIGN}.bin]
+  }
+  if { [llength $CONFIG_BITS] > 1 } {
+    if { ! [info exists BOOT_BINARY] } {
+      set BOOT_BINARY [file join ${RESULT_DIR} ${DESIGN}_boot.bin]
+    }
+    if { ! [info exists CONFIG_ADDRESSES] } {
+      set CONFIG_ADDRESSES ""
+    }
+    generate_binary -master $BOOT_BINARY -inputs $CONFIG_BITS -address $CONFIG_ADDRESSES
+  } else {
+    set CONFIG_ROOT   [file rootname [lindex $CONFIG_BITS 0]]
+    set SLAVE_RBF     "${CONFIG_ROOT}_slave.rbf"
+    set MASTER_BINARY "${CONFIG_ROOT}_master.bin"
+    if { [file exists [lindex $CONFIG_BITS 0]] } {
+      generate_binary -slave  $SLAVE_RBF     -inputs [lindex $CONFIG_BITS 0] -reverse
+      generate_binary -master $MASTER_BINARY -inputs [lindex $CONFIG_BITS 0]
+    }
+    if { ! [info exists BOOT_BINARY] } {
+      set BOOT_BINARY $MASTER_BINARY
+    }
+  }
+  set PRG_FILE [file rootname $BOOT_BINARY].prg
+  set AS_FILE  [file rootname $BOOT_BINARY]_as.prg
+  generate_programming_file $BOOT_BINARY -erase $ERASE \
+                            -program $PROGRAM -verify $VERIFY -offset $OFFSET \
+                            -prg $PRG_FILE -as $AS_FILE
+  break
+}
+
+if { $LOAD_DB } {
+  load_db -top ${TOP_MODULE}
+  if { [file exists $sdc_file] } { read_sdc $sdc_file; }
+
+} elseif { $MODE == "QUARTUS" } {
+  set verilog ${DESIGN}.vo
+  set is_migrated false
+  if { ! [file exists $verilog] } {
+    set verilog [file join . simulation modelsim ${DESIGN}.vo]
+    set is_migrated true
+  }
+  if { ! [file exists $verilog] } {
+    error "Can not find design verilog file $verilog"
+  }
+  alta::tcl_highlight "Using design verilog file $verilog.\n"
+  if { $ve_file != "" && ! [file exists $ve_file] } {
+    alta::tcl_warn "Can not find design VE file $ve_file"
+    set ve_file ""
+  } else {
+    alta::tcl_highlight "Using design VE file $ve_file.\n"
+  }
+  set ret [read_design -top ${TOP_MODULE} -ve $ve_file -qsf $ORIGINAL_QSF $verilog -hierachy 1]
+  if { !$ret } { exit -1; }
+
+  if { $sdc_file != "" && ! [file exists $sdc_file] } {
+    alta::tcl_warn "Can not find design SDC file $sdc_file"
+    set sdc_file ""
+  } else {
+    alta::tcl_highlight "Using design SDC file $sdc_file.\n"
+    read_sdc $sdc_file
+  }
+
+} elseif { $MODE == "SYNPLICITY" || $MODE == "NATIVE" } {
+  set db_gclk_assignment_level 2
+  set verilog ${DESIGN}.vqm
+  set is_migrated false
+  if { ! [file exists $verilog] } {
+    error "Can not find design verilog file $verilog"
+  }
+
+  if { $VEX_FILE != "" } {
+    if { $VEX_FILE == "-" } {
+      set VEX_FILE ""
+    } elseif { ! [file exists $VEX_FILE] } {
+      error "Can not find design VE file $VEX_FILE"
+    }
+  }
+  if { $AGF_FILE != "" } {
+    if { $AGF_FILE == "-" } {
+      set AGF_FILE ""
+    } elseif { ! [file exists $AGF_FILE] } {
+      error "Can not find design AGF file $AGF_FILE"
+    }
+  }
+
+  set alta0_asf [file join $::alta_work alta0.asf]
+  set alta0_apf [file join $::alta_work alta0.apf]
+  file delete -force $alta0_asf
+  file delete -force $alta0_apf
+  if { $AGF_FILE != "" || $VEX_FILE != "" } {
+    alta::convert_pio_settings_cmd $VEX_FILE $AGF_FILE $alta0_asf $alta0_apf
+  }
+
+  alta::tcl_highlight "Using design verilog file $verilog.\n"
+  if { $sdc_file != "" && ! [file exists $sdc_file] } {
+    alta::tcl_warn "Can not find design SDC file $sdc_file"
+    set sdc_file ""
+  } else {
+    alta::tcl_highlight "Using design SDC file $sdc_file.\n"
+  }
+  set load_pack ""
+  if { $LOAD_PACK  } { set load_pack  "-load_pack"; }
+  set ret [eval "read_design_and_pack $load_pack -sdc {$sdc_file} -top ${TOP_MODULE} -type vqm -gclk_level 2 $verilog"]
+
+  set FITTER "full"
+  if { !$ret } { exit -1; }
+
+} else {
+  error "Unsupported mode $MODE"
+}
+
+if { $FLOW == "PACK" } { break }
+
+if { [info exists FITTING] } {
+  if { $FITTING == "Auto" } { set FITTING auto; }
+  set_mode -fitting $FITTING
+}
+if { [info exists FITTER] } {
+  if { $FITTER == "Auto" } {
+    if { $MODE == "QUARTUS" } { set FITTER hybrid; } else { set FITTER full; }
+  }
+  if { $MODE == "SYNPLICITY" || $MODE == "NATIVE" } { set FITTER full; }
+  set_mode -fitter $FITTER
+}
+if { [info exists EFFORT] } { set_mode -effort $EFFORT; }
+if { [info exists SKEW  ] } { set_mode -skew   $SKEW  ; }
+if { [info exists SKOPE ] } { set_mode -skope  $SKOPE ; }
+if { [info exists HOLDX ] } { set_mode -holdx  $HOLDX; }
+if { [info exists TUNING] } { set_mode -tuning $TUNING; }
+if { [info exists TARGET] } { set_mode -target $TARGET; }
+if { [info exists PRESET] } { set_mode -preset $PRESET; }
+if { [info exists ADJUST] } { set pl_criticality_wadjust $ADJUST; }
+
+set alta_aqf [file join $::alta_work alta.aqf]
+if { $LOAD_DB } {
+  # Empty
+} else {
+  file delete -force $alta_aqf
+  if { true } {
+    if { $ORIGINAL_PIN != "" } {
+      if { [file exists $VE_FILE] } {
+        set ORIGINAL_PIN ""
+      } elseif { $ORIGINAL_PIN == "-" } {
+        set ORIGINAL_PIN ""
+      } elseif { ! [file exists $ORIGINAL_PIN] } {
+        if { $is_migrated } {
+          error "Can not find design PIN file $ORIGINAL_PIN, please compile design first"
+        }
+        set ORIGINAL_PIN ""
+      }
+    }
+    if { $ORIGINAL_QSF != "" } {
+      if { $ORIGINAL_QSF == "-" } {
+        set ORIGINAL_QSF ""
+      } elseif { ! [file exists $ORIGINAL_QSF] } {
+        if { $is_migrated } {
+          error "Can not find design exported QSF file $ORIGINAL_QSF, please export assigments first"
+        }
+      }
+    }
+    if { $ORIGINAL_QSF != "" || $ORIGINAL_PIN != "" } {
+      alta::convert_quartus_settings_cmd $ORIGINAL_QSF $ORIGINAL_PIN $alta_aqf
+    }
+  }
+}
+if { [file exists "$alta_aqf"] } {
+  alta::tcl_highlight "Using AQF file $alta_aqf.\n"
+  source "$alta_aqf"
+}
+if { [file exists [file join . ${DESIGN}.asf]] } {
+  alta::tcl_highlight "Using ASF file ${DESIGN}.asf.\n"
+  source [file join . ${DESIGN}.asf]
+}
+
+if { $FLOW == "PROBE" } {
+  set ret [eval "place_pseudo ${user_io} -place_io -place_pll -place_gclk"]
+  if { !$ret } { exit -1 }
+
+  set force ""
+  if { [info exists PROBE_FORCE] && $PROBE_FORCE } { set force "-force" }
+  eval "probe_design -froms {${PROBE_FROMS}} -tos {${PROBE_TOS}} ${force}"
+
+} elseif { $FLOW == "CHECK" } {
+  set ret [eval "place_pseudo ${user_io} -place_io -place_pll -place_gclk"]
+  if { !$ret } { exit -1 }
+
+  if { [file exists [file join . ${DESIGN}.chk]] } {
+    alta::tcl_highlight "Using CHK file ${DESIGN}.chk.\n"
+    source [file join . ${DESIGN}.chk]
+    place_design -dry
+    check_design -rule led_guide
+  } else {
+    error "Can not find design CHECK file ${DESIGN}.chk"
+  }
+
+} else {
+  set ret [eval "place_pseudo ${user_io} -place_io -place_pll -place_gclk -warn_io"]
+  if { !$ret } { exit -1 }
+
+  set org_place ""
+  set load_place ""
+  set load_route ""
+  set quiet ""
+  if {  $ORG_PLACE } { set  org_place "-org_place" ; }
+  if { $LOAD_PLACE } { set load_place "-load_place"; }
+  if { $LOAD_ROUTE } { set load_route "-load_route"; }
+  eval "place_and_route_design $org_place $load_place $load_route \
+                               -retry $RETRY $seed_rand $quiet"
+}
+
+date_time
+if { $FLOW != "CHECK" } {
+if { $FLOW != "PROBE" } {
+report_timing -verbose 2 -setup -file $::alta_work/setup.rpt.gz
+report_timing -verbose 1 -setup -file $::alta_work/setup_summary.rpt
+report_timing -verbose 2 -hold -file $::alta_work/hold.rpt.gz
+report_timing -verbose 1 -hold -file $::alta_work/hold_summary.rpt
+
+set ta_report_auto_constraints 0
+report_timing -fmax -file $::alta_work/fmax.rpt
+report_timing -xfer -file $::alta_work/xfer.rpt
+set ta_report_auto_constraints $ta_report_auto
+
+set ta_dump_uncovered 1
+report_timing -verbose 1 -coverage >! $::alta_work/coverage.rpt.gz
+set ta_dump_uncovered -1
+
+
+if { ! [info exists rt_report_timing_fast] } {
+  set rt_report_timing_fast false
+}
+if { $rt_report_timing_fast } {
+  set_timing_corner fast
+  route_delay -quiet
+  report_timing -verbose 2 -setup -file $::alta_work/setup_fast.rpt.gz
+  report_timing -verbose 1 -setup -file $::alta_work/setup_fast_summary.rpt
+  report_timing -verbose 2 -hold -file $::alta_work/hold_fast.rpt.gz
+  report_timing -verbose 1 -hold -file $::alta_work/hold_fast_summary.rpt
+  set ta_report_auto_constraints 0
+  report_timing -fmax -file $::alta_work/fmax_fast.rpt
+  report_timing -xfer -file $::alta_work/xfer_fast.rpt
+  set ta_report_auto_constraints $ta_report_auto
+}
+
+write_routed_design "${RESULT_DIR}/${RESULT}_routed.v"
+}
+
+bitgen normal -prg "${RESULT_DIR}/${RESULT}.prg" -bin "${RESULT_DIR}/${RESULT}.bin"
+if { true } {
+alta::bin_to_asc "${RESULT_DIR}/${RESULT}.bin" "${RESULT_DIR}/${RESULT}.inc"
+set python_exe [expr {$tcl_platform(platform) eq "unix" ? "python3" : "python.exe"}]
+if { ! [ info exist BATCH_ARG ] } {
+  set BATCH_ARG ""
+}
+set LOGIC_COMPRESS [alta::get_global_assignment_cmd ON_CHIP_BITSTREAM_DECOMPRESSION false]
+if { [string toupper $LOGIC_COMPRESS] != "OFF" } {
+  set BATCH_ARG "$BATCH_ARG --logic-compress"
+}
+set BATCH_MCU 0xbff5105000730062aa234371030002b7
+if { [info exists BATCH_HSE] } {
+  set BATCH_MCU 0xbff5105000730062a62343110062aa234371030002b7
+}
+set GEN_BATCH "{[alta::prog_home]/python_dist/$python_exe} {[alta::prog_home]/pio/gen_batch}\
+  -d [[alta::get_device_info_cmd $DEVICE] device_id]\
+  -i $BATCH_MCU\
+  -o ${RESULT_DIR}/${RESULT}_batch.bin\
+  --logic-config ${RESULT_DIR}/${RESULT}.bin\
+  --logic-address 0x80007000\
+  $BATCH_ARG"
+alta::tcl_highlight "Generating batch file: $GEN_BATCH\n"
+eval "exec $GEN_BATCH"
+} else {
+bitgen sram -prg "${RESULT_DIR}/${RESULT}_sram.prg"
+bitgen download -bin "${RESULT_DIR}/${RESULT}.bin" -svf "${RESULT_DIR}/${RESULT}_download.svf"
+generate_binary -slave "${RESULT_DIR}/${RESULT}_slave.rbf" \
+                -inputs "${RESULT_DIR}/${RESULT}.bin" -reverse
+generate_binary -master "${RESULT_DIR}/${RESULT}_master.bin" \
+                -inputs "${RESULT_DIR}/${RESULT}.bin"
+generate_programming_file "${RESULT_DIR}/${RESULT}_master.bin" -prg "${RESULT_DIR}/${RESULT}_master.prg" \
+  -as "${RESULT_DIR}/${RESULT}_master_as.prg" -hybrid "${RESULT_DIR}/${RESULT}_hybrid.prg"
+}
+}
+break
+}
+Total IO  : 150
+Total Pin : 128/17
+Top array is built.
+Loading architect libraries...
+## CPU time: 0:0:0, REAL time: 0:0:0
+## Memory Usage: 53MB (53MB)
+Loading route table...
+## CPU time: 0:0:1, REAL time: 0:0:2
+## Memory Usage: 326MB (326MB)
+Using design verilog file ./simulation/modelsim/hram.vo.
+Using design VE file hram.vex.
+Preparing design...
+Info: Rename duplicated module cell alta_rv32 to alta_rv32_duplicated at ./alta_db/flatten.vx:1.
+Info: Removing bbox feeder slice gpio5_io_in[1] driving BBOX rv32|gpio5_io_in[1].
+Info: Removing bbox feeder slice gpio5_io_in[2] driving BBOX rv32|gpio5_io_in[2].
+Info: Removing bbox feeder slice gpio5_io_in[3] driving BBOX rv32|gpio5_io_in[3].
+Info: Removing bbox feeder slice gpio5_io_in[4] driving BBOX rv32|gpio5_io_in[4].
+Info: Removing bbox feeder slice gpio5_io_out_data[1] driven by BBOX rv32|gpio5_io_out_data[1].
+Info: Removing bbox feeder slice gpio5_io_out_data[2] driven by BBOX rv32|gpio5_io_out_data[2].
+Info: Removing bbox feeder slice gpio5_io_out_data[3] driven by BBOX rv32|gpio5_io_out_data[3].
+Info: Removing bbox feeder slice gpio5_io_out_data[4] driven by BBOX rv32|gpio5_io_out_data[4].
+Info: Removing bbox feeder slice gpio5_io_out_en[1] driven by BBOX rv32|gpio5_io_out_en[1].
+Info: Removing bbox feeder slice gpio5_io_out_en[2] driven by BBOX rv32|gpio5_io_out_en[2].
+Info: Removing bbox feeder slice gpio5_io_out_en[3] driven by BBOX rv32|gpio5_io_out_en[3].
+Info: Removing bbox feeder slice gpio5_io_out_en[4] driven by BBOX rv32|gpio5_io_out_en[4].
+Info: Removing bbox feeder slice gpio6_io_in[1] driving BBOX rv32|gpio6_io_in[1].
+Info: Removing bbox feeder slice gpio7_io_out_data[6] driven by BBOX rv32|gpio7_io_out_data[6].
+Info: Removing bbox feeder slice gpio7_io_out_en[6] driven by BBOX rv32|gpio7_io_out_en[6].
+Info: Removing bbox feeder slice macro_inst|u_ahb2hbus|ahb_hreadyout~_wirecell driving BBOX rv32|mem_ahb_hreadyout inverted.
+Info: Removing bbox feeder slice macro_inst|u_ahb2hbus|dma_ahb_addr[3]~feeder driven by BBOX rv32|mem_ahb_haddr[3].
+Info: Removing bbox feeder slice macro_inst|u_ahb2hbus|dma_write~_wirecell driving BBOX rv32|slave_ahb_hwrite inverted.
+Info: Removing bbox feeder slice sys_ctrl_clkSource[0] driven by BBOX rv32|sys_ctrl_clkSource[0].
+Info: Removing bbox feeder slice sys_ctrl_clkSource[1] driven by BBOX rv32|sys_ctrl_clkSource[1].
+## CPU time: 0:0:0, REAL time: 0:0:1
+## Memory Usage: 346MB (346MB)
+Pseudo pack design...
+Using location file hram.vex
+Info: Located 4 logic slices for pin hbus_rwds, loc: (20,3), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[4], loc: (18,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[5], loc: (18,12), 4 => 7.
+Info: Located 4 logic slices for pin hbus_adq[6], loc: (19,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[7], loc: (19,12), 4 => 7.
+Info: Located 4 logic slices for pin hbus_adq[0], loc: (16,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[1], loc: (15,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[2], loc: (15,12), 4 => 7.
+Info: Located 4 logic slices for pin hbus_adq[3], loc: (14,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_clk_out, loc: (17,12), 0 => 3.
+VCO frequency: 1200.005 Mhz
+  clkout0: Enabled , 150.001 Mhz
+  clkout1: Disabled, 2.344 Mhz
+  clkout2: Disabled, 2.344 Mhz
+  clkout3: Enabled , 200.001 Mhz
+  clkout4: Enabled , 200.001 Mhz
+Info: Instance gclksw_inst|gclk_switch is identified as a clock switch.
+Info: Found dd input register for pad hbus_adq[2] in tile pos X1_Y1_N24, X1_Y1_N20, and X1_Y1_N22.
+Info: Located 3 logic slices for pin hbus_adq[2], loc: (15,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[0] in tile pos X1_Y1_N12, X1_Y1_N28, and X1_Y1_N0.
+Info: Located 3 logic slices for pin hbus_adq[0], loc: (16,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[3] in tile pos X1_Y1_N26, X1_Y1_N4, and X1_Y1_N10.
+Info: Located 3 logic slices for pin hbus_adq[3], loc: (14,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[1] in tile pos X1_Y1_N16, X1_Y1_N6, and X1_Y1_N18.
+Info: Located 3 logic slices for pin hbus_adq[1], loc: (15,11), 3 => 5.
+Info: Found dd input register for pad hbus_adq[5] in tile pos X1_Y4_N0, X1_Y4_N22, and X1_Y4_N2.
+Info: Located 3 logic slices for pin hbus_adq[5], loc: (18,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[4] in tile pos X1_Y4_N10, X1_Y4_N8, and X1_Y4_N12.
+Info: Located 3 logic slices for pin hbus_adq[4], loc: (18,11), 3 => 5.
+Info: Found dd input register for pad hbus_adq[7] in tile pos X1_Y6_N12, X1_Y6_N28, and X1_Y6_N30.
+Info: Located 3 logic slices for pin hbus_adq[7], loc: (19,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[6] in tile pos X1_Y6_N10, X1_Y6_N24, and X1_Y6_N4.
+Info: Located 3 logic slices for pin hbus_adq[6], loc: (19,11), 3 => 5.
+Packing Statistics
+ Total      Logics : 715/2112 ( 33%)
+ Total        LUTs : 668/2112 ( 31%)
+ Total   Registers : 513/2112 ( 24%)
+ Total  Block Rams :   2/   4 ( 50%)
+ Total        PLLs :   1/   1 (100%)
+ Total        Pins :  21/ 128 ( 16%)
+ Global    Signals :   6/   5 (120%)
+            auto_generated_inst.hbo_22_f9ff3d300b43c0f2_bp (from:   auto_generated_inst.hbo_22_f9ff3d300b43c0f2_bp)
+                             hbus_rwds~inputclkctrl_outclk (from:                                hbus_rwds~input_o)
+      macro_inst|u_ahb2hbus|ahb_rstn_reg[6]~clkctrl_outclk (from:            macro_inst|u_ahb2hbus|ahb_rstn_reg[6])
+            auto_generated_inst.hbo_22_e4adba1011d8c646_bp (from:          pll_inst|auto_generated|pll1_CLK_bus[3])
+            auto_generated_inst.hbo_22_fe662e38865840d9_bp (from:          pll_inst|auto_generated|pll1_CLK_bus[4])
+                                 sys_resetn~clkctrl_outclk (from:                               sys_resetn~combout)
+ Total Lonely   Datain   : 131
+ Total Lonely   Register : 6
+ Total LUT-FF   Pairs    : 348
+ Total Register Packings : 48
+ Registers with synchronous    reset : 0
+ Registers with asynchronous   reset : 332
+ Registers with sync and async reset : 2
+## CPU time: 0:0:0, REAL time: 0:0:0
+## Memory Usage: 343MB (346MB)
+Filter verilog...
+## CPU time: 0:0:0, REAL time: 0:0:0
+## Memory Usage: 344MB (346MB)
+Reading DB design...
+## CPU time: 0:0:0, REAL time: 0:0:1
+## Memory Usage: 344MB (346MB)
+Processing design...
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3] false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_2~output false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_1~output false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_4~output false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_3~output false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to hbus_csn~output false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to UART0_UARTTXD~output false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to hbus_resetn~output false
+> set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0] false
+> set_instance_assignment -extension -name CLKIN_FREQ -to pll_inst|auto_generated|pll1 12
+> set_instance_assignment -extension -name FIXED_COORD -to gclksw_inst|gclk_switch__alta_gclksw {22 4 0}
+> set_instance_assignment -extension -name FIXED_COORD -to gclksw_inst|gclk_switch {22 4 5}
+> set_location_assignment -to GPIO5_1 PIN_17
+> set_location_assignment -to GPIO5_2 PIN_20
+> set_location_assignment -to GPIO5_3 PIN_21
+> set_location_assignment -to GPIO5_4 PIN_23
+> set_location_assignment -to PIN_HSE PIN_HSE
+> set_location_assignment -to PIN_HSI PIN_HSI
+> set_location_assignment -to PIN_OSC PIN_OSC
+> set_location_assignment -to UART0_UARTRXD PIN_43
+> set_location_assignment -to UART0_UARTTXD PIN_42
+> set_location_assignment -to hbus_adq[0] HRAM_DQ0
+> set_location_assignment -to hbus_adq[1] HRAM_DQ1
+> set_location_assignment -to hbus_adq[2] HRAM_DQ2
+> set_location_assignment -to hbus_adq[3] HRAM_DQ3
+> set_location_assignment -to hbus_adq[4] HRAM_DQ4
+> set_location_assignment -to hbus_adq[5] HRAM_DQ5
+> set_location_assignment -to hbus_adq[6] HRAM_DQ6
+> set_location_assignment -to hbus_adq[7] HRAM_DQ7
+> set_location_assignment -to hbus_clk_out HRAM_CK
+> set_location_assignment -to hbus_csn HRAM_CSN
+> set_location_assignment -to hbus_resetn HRAM_RESETN
+> set_location_assignment -to hbus_rwds HRAM_RWDS
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[3] {14 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[3] {14 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[3] {14 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5014_Y5011_N0 {14 11}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5014_Y5011_N0 {14 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5014_Y5011_N1 {14 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__L~reg {14 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__H~reg {14 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__CLKDEL {14 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__DDIOMUX {14 12}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5014_Y5012_N0 {14 12}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5014_Y5012_N0 {14 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[2] {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[1] {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[2] {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[2] {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[1] {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[1] {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5015_Y5011_N0 {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5015_Y5011_N0 {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5015_Y5011_N1 {15 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__L~reg {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__H~reg {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__CLKDEL {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__DDIOMUX {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__H~reg {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__CLKDEL {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__DDIOMUX {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__L~reg {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5015_Y5012_N0 {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5015_Y5012_N0 {15 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[0] {16 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[0] {16 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[0] {16 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5016_Y5011_N0 {16 11}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5016_Y5011_N0 {16 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5016_Y5011_N1 {16 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__L~reg {16 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__H~reg {16 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__CLKDEL {16 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__DDIOMUX {16 12}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5016_Y5012_N0 {16 12}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5016_Y5012_N0 {16 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__L~reg {17 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__H~reg {17 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__CLKDEL {17 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__DDIOMUX {17 12}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5017_Y5012_N0 {17 12}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5017_Y5012_N0 {17 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[5] {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[4] {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[5] {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[5] {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[4] {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[4] {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5018_Y5011_N0 {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5018_Y5011_N0 {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5018_Y5011_N1 {18 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__L~reg {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__H~reg {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__CLKDEL {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__DDIOMUX {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__H~reg {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__CLKDEL {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__DDIOMUX {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__L~reg {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5018_Y5012_N0 {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5018_Y5012_N0 {18 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[7] {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[6] {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[7] {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[7] {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[6] {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[6] {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5019_Y5011_N0 {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5019_Y5011_N0 {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5019_Y5011_N1 {19 11}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__L~reg {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__H~reg {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__CLKDEL {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__DDIOMUX {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__H~reg {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__CLKDEL {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__DDIOMUX {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__L~reg {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5019_Y5012_N0 {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5019_Y5012_N0 {19 12}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__L~reg {20 3}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__H~reg {20 3}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__CLKDEL {20 3}
+> set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__DDIOMUX {20 3}
+> set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5020_Y5003_N0 {20 3}
+> set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5020_Y5003_N0 {20 3}
+Info: Found tie LOW cell gpio5_io_in[0].
+Info: Found GCLK net auto_generated_inst.hbo_22_fe662e38865840d9_bp (2).
+Info: Found GCLK net sys_resetn~clkctrl_outclk (2).
+Info: Found GCLK net macro_inst|u_ahb2hbus|ahb_rstn_reg[6]~clkctrl_outclk (26).
+Info: Found GCLK net hbus_rwds~inputclkctrl_outclk (18).
+Info: Found GCLK net auto_generated_inst.hbo_22_e4adba1011d8c646_bp (44).
+Info: Found GCLK net auto_generated_inst.hbo_22_f9ff3d300b43c0f2_bp (56).
+Info: Fixing net rv32.resetn_out, from rv32|resetn_out to gclksw_inst|gclk_switch__alta_gclksw|resetn.
+Info: Fixing net PIN_HSE~input_o, from PIN_HSE~input|combout to gclksw_inst|gclk_switch__alta_gclksw|clkin1.
+Info: Fixing net gclksw_inst|gclk_switch__alta_gclksw__clkout, from gclksw_inst|gclk_switch__alta_gclksw|clkout to rv32|sys_clk.
+Info: Fixing net auto_generated_inst.hbo_13_5900303cbdd1b4f4_bp, from pll_inst|auto_generated|pll1|lock to rv32|sys_ctrl_pllReady.
+Info: Slice gpio5_io_in[5] is removed.
+Info: Slice gpio6_io_in[0] is removed.
+Info: Slice gpio5_io_in[6] is removed.
+Info: Slice gpio5_io_in[7] is removed.
+Info: Slice ~QUARTUS_CREATED_GND~I is removed.
+Info: Slice gpio6_io_in[4] is removed.
+Info: Slice gpio6_io_in[5] is removed.
+Info: Slice gpio6_io_in[3] is removed.
+Info: Slice gpio6_io_in[6] is removed.
+Info: Slice gpio6_io_in[2] is removed.
+Info: Slice gpio6_io_in[7] is removed.
+Info: Slice ~VCC is removed.
+Info: Slice ~GND is removed.
+Info: Top level output port GPIO5_1 is identified as an inout.
+Info: Top level output port GPIO5_2 is identified as an inout.
+Info: Top level output port GPIO5_3 is identified as an inout.
+Info: Top level output port GPIO5_4 is identified as an inout.
+Info: Top level output port hbus_rwds is identified as an inout.
+Info: Top level output port hbus_adq[7] is identified as an inout.
+Info: Top level output port hbus_adq[6] is identified as an inout.
+Info: Top level output port hbus_adq[5] is identified as an inout.
+Info: Top level output port hbus_adq[4] is identified as an inout.
+Info: Top level output port hbus_adq[3] is identified as an inout.
+Info: Top level output port hbus_adq[2] is identified as an inout.
+Info: Top level output port hbus_adq[1] is identified as an inout.
+Info: Top level output port hbus_adq[0] is identified as an inout.
+## CPU time: 0:0:0, REAL time: 0:0:0
+## Memory Usage: 344MB (346MB)
+Using design SDC file ./hram.sdc.
+# pio_begin
+if { ! [info exists ::HSI_PERIOD] } {
+  set ::HSI_PERIOD 100.0
+}
+create_clock -name PIN_HSI -period $::HSI_PERIOD [get_ports PIN_HSI]
+set_clock_groups -asynchronous -group PIN_HSI
+if { ! [info exists ::HSE_PERIOD] } {
+  set ::HSE_PERIOD 83.33333333333333
+}
+create_clock -name PIN_HSE -period $::HSE_PERIOD [get_ports PIN_HSE]
+set_clock_groups -asynchronous -group PIN_HSE
+derive_pll_clocks -create_base_clocks
+Info: Auto constraint PLL: create_generated_clock -name pll_inst|auto_generated|pll1|clk[0] -divide_by 2 -multiply_by 25 -add -source PIN_HSE -master_clock PIN_HSE pll_inst|auto_generated|pll1|clkout0.
+Info: Auto constraint PLL: create_generated_clock -name pll_inst|auto_generated|pll1|clk[3] -divide_by 3 -multiply_by 50 -add -source PIN_HSE -master_clock PIN_HSE pll_inst|auto_generated|pll1|clkout3.
+Info: Auto constraint PLL: create_generated_clock -name pll_inst|auto_generated|pll1|clk[4] -divide_by 3 -multiply_by 50 -phase 90.000000 -add -source PIN_HSE -master_clock PIN_HSE pll_inst|auto_generated|pll1|clkout4.
+set_false_path -from rv32|resetn_out
+# pio_end
+##
+
+set inst      *
+set ahb_clock pll_inst|auto_generated|pll1|clk[0]
+set hbus_clk  pll_inst|auto_generated|pll1|clk[3]
+
+create_generated_clock -name hbus_clk_out -source hbus_clk90_out_data_gclk|outclk [get_ports hbus_clk_out]
+create_generated_clock -name rwds_clk_src -source hbus_clk_out
+create_generated_clock -name rwds_clk     -source hbus_clk_out [get_ports hbus_rwds]
+
+# For FIFOs
+set_false_path -from $inst|delayed_wrptr_g* -to $inst|rs_dgwp*
+set_false_path -from $inst|rdptr_g*         -to $inst|ws_dgrp*
+
+# rwds_reg latches data from memory, not from hbus_clk
+set_false_path -from $hbus_clk -to $inst|rwds_reg*
+
+# rwds_clk_src to rwds_clk, for input timing
+set_input_delay -clock rwds_clk_src -max  0.4ns [get_ports "hbus_adq* hbus_rwds"]
+set_input_delay -clock rwds_clk_src -min -0.4ns [get_ports "hbus_adq* hbus_rwds"]
+set_input_delay -clock rwds_clk_src -max  0.4ns [get_ports "hbus_adq* hbus_rwds"] -clock_fall -add_delay
+set_input_delay -clock rwds_clk_src -min -0.4ns [get_ports "hbus_adq* hbus_rwds"] -clock_fall -add_delay
+
+set_multicycle_path -from rwds_clk_src -to rwds_clk -setup 0
+set_multicycle_path -from rwds_clk_src -to rwds_clk -hold  -1
+set_false_path -rise_from rwds_clk_src -fall_to rwds_clk -setup
+set_false_path -fall_from rwds_clk_src -rise_to rwds_clk -setup
+set_false_path -rise_from rwds_clk_src -rise_to rwds_clk -hold
+set_false_path -fall_from rwds_clk_src -fall_to rwds_clk -hold
+
+# hbus_clk to hbus_clk_out, for output timing
+set_output_delay -max 0.5 [get_ports "hbus_adq* hbus_rwds"] -clock hbus_clk_out -add_delay
+set_output_delay -max 0.5 [get_ports "hbus_adq* hbus_rwds"] -clock hbus_clk_out -add_delay -clock_fall
+set_output_delay -min 0.5 [get_ports "hbus_adq* hbus_rwds"] -clock hbus_clk_out -add_delay
+set_output_delay -min 0.5 [get_ports "hbus_adq* hbus_rwds"] -clock hbus_clk_out -add_delay -clock_fall
+
+# ahb_clock to hbus_clk
+set_multicycle_path -from $inst|ahb_rstn_reg* -to $hbus_clk -setup 2
+set_multicycle_path -from $inst|ahb_rstn_reg* -to $hbus_clk -hold  1
+
+set_multicycle_path -from [get_clocks $ahb_clock] -to [get_registers $inst|hbus_running] -setup 2
+set_multicycle_path -from [get_clocks $ahb_clock] -to [get_registers $inst|hbus_running] -hold  1
+
+set_multicycle_path -from $inst|ahb_seq -to $inst|hbus_seq -setup 2
+set_multicycle_path -from $inst|ahb_seq -to $inst|hbus_seq -hold  1
+
+set_multicycle_path -from $inst|in_fifo_half_full* -to $inst|clk_oe* -setup 2
+set_multicycle_path -from $inst|in_fifo_half_full* -to $inst|clk_oe* -hold  1
+
+set_multicycle_path -from $inst|ahb_ca* -to $inst|hbus_ca* -setup 2
+set_multicycle_path -from $inst|ahb_ca* -to $inst|hbus_ca* -hold  1
+
+# hbus_clk to ahb_clock
+set_multicycle_path -from $inst|hbus_running -to $inst|ahb_running -setup 2
+set_multicycle_path -from $inst|hbus_running -to $inst|ahb_running -hold  1
+
+set_multicycle_path -from $inst|hbus_running -to $inst|ahb_trigger -setup 2
+set_multicycle_path -from $inst|hbus_running -to $inst|ahb_trigger -hold  1
+
+set_multicycle_path -from [get_registers $inst|in_fifo_wrreq_rst*] -to [get_clocks $ahb_clock] -setup 2
+set_multicycle_path -from [get_registers $inst|in_fifo_wrreq_rst*] -to [get_clocks $ahb_clock] -hold  2
+
+# ahb_clock to rwds_clk
+set_multicycle_path -from $inst|in_fifo_reset* -to rwds_clk -setup 2
+set_multicycle_path -from $inst|in_fifo_reset* -to rwds_clk -hold  2
+
+# hbus_clk to rwds_clk
+set_multicycle_path -from $inst|in_fifo_wrreq_rst* -to rwds_clk -setup 2
+set_multicycle_path -from $inst|in_fifo_wrreq_rst* -to rwds_clk -hold  2
+
+# rwds_clk to hbus_clk
+set_multicycle_path -from rwds_clk -to $hbus_clk -setup 2
+set_multicycle_path -from rwds_clk -to $hbus_clk -hold  1
+>  set pl_criticality_wratio  "2.50 2.50 2.50 1.00"
+> #set pl_max_iter_eco        "10 20 300 40 3  100 100 1"
+> ##et pl_eco_slack_crit      "99999. 1.00  0.10 7 0.03 30 0.01 150"
+> 
+> ##et pl_priority_compare  "2 2 2 3"
+> #set pl_priority_result   "2 1 1 0"
+> #set pl_priority_pass     "2 1 1 0"
+> #set pl_swap_cost_margin       "200.0  0.0  200.0  0.0  200.0  0.0   0.00  0.0"
+>  set pl_swap_wirelength_margin "200.0  0.0  200.0  0.0  200.0  0.0   020.0 -0.3  2000. 1.50"
+>  set pl_swap_congestion_margin "100.0  0.0  100.0  0.0  100.0  0.0   010.0 -0.3  1000. 1.25"
+> #set pl_criticality_beta "1.0 3.0 1.0  1.0 3.0 1.0  1.0 3.0 1.0  99999 3.0 3.0"
+> #set pl_oci_iter "1 1 100 1"
+> 
+>  set rt_retiming_idx         5
+>  set rt_converge_accelerator "2 1 0 3"
+> #set rt_pres_cost_ratio      "1.00 1.50  2.00 2.50"
+>  set rt_dly_ratio            "0.55 0.35 0.30  0.50 0.50 0.30"
+>  set rt_reroute_max_iter     "6  5 6  7 9  12"
+>  set rt_reroute_start_iter   "0  1 2  2 4  0 "
+>  set rt_quick_converge_ratio 0.25
+>  set pl_reuse_existing_placement false
+>  set pl_fix_bram_cells 0
+>  set pl_fix_mult_cells 0
+>  set pl_neighbor_swap_range "3  6  6  3 "
+>  set pl_pass_result "1 1 1 1"
+>  set pl_max_pass    "1 1 1 1 1"
+>  set pl_max_iter       10
+>  set pl_max_iter_part  20
+>  set pl_max_iter_final 20
+>  set pl_max_iter_legal 10
+>  set pl_max_iter_touch 00
+> #set pl_neighbor_swap_range "2  6  6  3 "
+> #set pl_spread_swap_max_iter "3 5  5 4"
+> #set pl_use_initial_place_once 0
+>  set rt_min_converge "5"
+>  set rt_optimize_max "3"
+>  set pl_useful_skew_level -1
+>  set rt_useful_skew_level 0
+>  set rt_useful_skew_bram         true
+>  set rt_useful_skew_io           false
+>  set rt_useful_skew_io_ireg      false
+>  set rt_useful_skew_io_oreg      false
+>  set rt_useful_skew_output_io    false
+>  set rt_useful_skew_input_io     false
+>  set rt_useful_skew_unconstraint "false false"
+>  set rt_useful_skew_max                "0 100"
+>  set rt_skew_crit_minmax               "0.00 1.00"
+> #set rt_useful_skew_setup_slac_margin  "1.00 1.00  1.00 1.00  1.00 0.10 0.50 0.10 0.70 0.10  1.00"
+> #set rt_useful_skew_hold_slack_margin  "0.10 0.10  0.30 0.30  0.30 0.30"
+> #set rt_useful_skew_hold_slack_ratio   "0.05 0.05  0.10 0.10  0.10 0.10"
+> # Minimal logical slice hold fix, only by routing to bram/mult, no IO delay
+> 
+>  set ta_cross_clock_slack "2 0"
+> 
+> #set pl_max_iter_hold_fix "30 1 3"
+> #set pl_hold_slack_margin  0.2
+> #set pl_setup_slack_margin "0.5 -1000."
+> #set pl_net_hold_fix_target "alta_bram alta_bram9k alta_mult"
+> 
+>  set rt_hold_slack_margin  "0.2 0.2    0.2 0.2    0.2 0.7   -1000. 0.0"
+>  set rt_setup_slack_margin "0.5 -1000. 0.5 -1000. 0.0 -1000."
+> #set rt_net_hold_crit_minmax "0.5 0.5"
+>  set rt_net_hold_budget_method 0
+>  set rt_net_hold_fix_target "alta_bram alta_bram9k alta_mult"
+> 
+> #set pl_net_hold_fix_clock false
+> #set pl_net_hold_fix_auto  false
+> #set pl_net_hold_fix_io    false
+> #set rt_net_hold_fix_start false
+> #set rt_net_hold_fix_clock false
+> #set rt_net_hold_fix_auto  false
+> #set rt_net_hold_fix_io    false
+Using AQF file ./alta_db/alta.aqf.
+> set_global_assignment -name DEVICE_IO_STANDARD "3.3-V LVTTL"
+Using ASF file hram.asf.
+> # pio_begin  >>>>>> DO NOT MODIFY THIS SECTION! >>>>>>
+> if { [info exists BOARD_PLL_CLKIN] } {
+  if { $BOARD_PLL_CLKIN == "PIN_OSC" } {
+    set_config -loc 18 0 0 CFG_RCOSC_EN 1'b1
+  }
+}
+> if { [info exists USB0_MODE] } {
+  alta::tcl_info "USB0_MODE = $USB0_MODE"
+  set_config -loc 0 1 3 CFG_PULLUP_ENB 1'b0
+  set_config -loc 0 1 3 CFG_PULLDN_ENB 1'b0
+}
+> # pio_end    <<<<<< DO NOT MODIFY THIS SECTION! <<<<<<
+> ##
+> 
+Info: hbus_rwds is identified as a bidirectional clock.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__H~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__L~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__H~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__L~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|dffe1a[0]|Q is identified as a clock gate signal.
+Placement Statistics
+ Total  Logic    Counts  : 702/2112 (33.2%)
+ Total  Logic    Tiles   : 68/132 (51.5%)
+ Total  Other    Tiles   : 2/4 (50.0%)
+ Total  Valid    Nets    : 1163 (628+535)
+ Total  Valid    Fanouts : 4768 (2507+2261)
+ Total  Tile     Fanouts : 1149
+ Tile   Zip      Fanins  : 11 (0:49)
+ Tile   Zip      Fanouts : 16 (0:102)
+ Total  Ignored  Nets    : 776
+ Total  Valid    Blocks  : 80 (68/10)
+ Total  Ignored  Blocks  : 0
+ Total  Zip Complexities : 309/1393 1.94/600.89
+ Avg    Zip   Bottleneck : 3.38 22.56
+ Avg    Net   Bottleneck : 10.91 274.68
+Iter #1/1 ...
+Pass 1 #1/1 ...
+Partitioning...
+ step = 0, partition : 20,12
+
+ step = 1, partition : 10,7
+....................
+ step = 2, partition : 5,3
+....................
+ step = 3, partition : 2,2
+....................
+ step = 4, partition : 2,2
+....................
+
+## CPU time: 0:0:1, REAL time: 0:0:2
+Pass 2 #1/1 ...
+Legalization and Swapping...
+..........
+
+## CPU time: 0:0:1, REAL time: 0:0:1
+Pass 3 #1/1 ...
+Touchup...
+
+
+## CPU time: 0:0:0, REAL time: 0:0:0
+Pass 4 #1/1 ...
+Optimization...
+............................................................
+Finishing...
+
+## CPU time: 0:0:2, REAL time: 0:0:2
+Total wire cost after placement: -0.149333:-0.0223999:0.285(-0.149333:-0.0223999) 2339.32(464.038)+5605(4)+1924.02 2991.38(1186.21)+2087.75
+
+*** Post Placement Timing Report ***
+=== User constraints ===
+Fmax report
+  User constraint:  12.000MHz, Fmax: 147.362MHz, Clock: PIN_HSE
+  User constraint:  10.000MHz, Fmax: 147.362MHz, Clock: PIN_HSI
+  User constraint: 150.000MHz, Fmax: 147.362MHz, Clock: pll_inst|auto_generated|pll1|clk[0]
+  User constraint: 200.000MHz, Fmax: 209.556MHz, Clock: pll_inst|auto_generated|pll1|clk[3], Restricted Fmax: 200.080MHz
+  User constraint: 200.000MHz, Fmax: 273.598MHz, Clock: rwds_clk, Restricted Fmax: 200.080MHz
+  Clock: pll_inst|auto_generated|pll1|clk[4], Restricted Fmax: 500.000MHz
+
+Clock transfer report:
+  Worst setup:  76.547, with clock PIN_HSE
+  Worst setup:  93.214, with clock PIN_HSI
+  Worst setup:  -0.119, with clock pll_inst|auto_generated|pll1|clk[0]
+  Worst setup:   0.228, with clock pll_inst|auto_generated|pll1|clk[3]
+  Worst setup:   1.345, with clock rwds_clk
+  Worst setup:   1.871, from clock pll_inst|auto_generated|pll1|clk[0] to pll_inst|auto_generated|pll1|clk[3]
+  Worst setup:   4.749, from clock pll_inst|auto_generated|pll1|clk[0] to rwds_clk
+  Worst setup:   0.383, from clock pll_inst|auto_generated|pll1|clk[3] to hbus_clk_out
+  Worst setup:   4.700, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[0]
+  Worst setup:   1.658, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[4]
+  Worst setup:   8.432, from clock pll_inst|auto_generated|pll1|clk[3] to rwds_clk
+  Worst setup:   3.623, from clock rwds_clk to pll_inst|auto_generated|pll1|clk[3]
+  Worst setup:   0.185, from clock rwds_clk_src to rwds_clk
+
+  Worst  hold:   0.285, with clock PIN_HSE
+  Worst  hold:   0.285, with clock PIN_HSI
+  Worst  hold:   0.285, with clock pll_inst|auto_generated|pll1|clk[0]
+  Worst  hold:   0.603, with clock pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   0.568, with clock rwds_clk
+  Worst  hold:   1.369, from clock pll_inst|auto_generated|pll1|clk[0] to pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   8.178, from clock pll_inst|auto_generated|pll1|clk[0] to rwds_clk
+  Worst  hold:   0.712, from clock pll_inst|auto_generated|pll1|clk[3] to hbus_clk_out
+  Worst  hold:   1.808, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[0]
+  Worst  hold:   2.916, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[4]
+  Worst  hold:   5.004, from clock pll_inst|auto_generated|pll1|clk[3] to rwds_clk
+  Worst  hold:   3.510, from clock rwds_clk to pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   1.165, from clock rwds_clk_src to rwds_clk
+
+=== Auto constraints ===
+
+
+Coverage report
+  User constraints covered 3370 connections out of 3394 total, coverage: 99.3%
+  Auto constraints covered 3370 connections out of 3394 total, coverage: 99.3%
+
+
+Setup from rv32 to macro_inst|u_ahb2hbus|ahb_trigger, clock pll_inst|auto_generated|pll1|clk[0], constraint 6.667, skew 1.892, data 7.913
+  Slack:  -0.119
+    Arrival Time:    6.905
+    Required Time:   6.786
+
+*** End Timing Report ***
+
+route_design -dump ./alta_db/route.tx -replace ./alta_db/replace.tx 
+Route Design Statistics
+ Total Routing Nets : 1164
+ Fanout     Average : 3.10 (1..72)
+ Max   Fanout  Net  : macro_inst|u_ahb2hbus|dma_running~q
+ Logic       Slices : 702/2112 (33.2%)
+
+Routing...
+ Budget Useful Skew...
+## CPU time: 0:0:0, REAL time: 0:0:1
+ iter = 1/1, route#: 1164, violation# : 642, overflow# : 565, conflict# : 540, node#: 6780
+## CPU time: 0:0:0, REAL time: 0:0:1
+ iter = 2/2, route#: 1164, violation# : 451, overflow# : 439, conflict# : 460, node#: 7162
+## CPU time: 0:0:0, REAL time: 0:0:1
+ iter = 3/3, route#: 1164, violation# : 207, overflow# : 207, conflict# : 262, node#: 7535
+## CPU time: 0:0:0, REAL time: 0:0:1
+ iter = 4/4, route#: 1164, violation# : 46, overflow# : 46, conflict# : 68, node#: 7763
+## CPU time: 0:0:1, REAL time: 0:0:1
+ iter = 5/5, route#: 1164, violation# : 10, overflow# : 10, conflict# : 20, node#: 7828
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 6/6, route#: 1164, violation# : 3, overflow# : 3, conflict# : 6, node#: 7849
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 7/7, route#: 1164, violation# : 2, overflow# : 2, conflict# : 4, node#: 7864
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 8/3, route#: 46, violation# : 23, overflow# : 23, conflict# : 35, node#: 7809
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 9/4, route#: 42, violation# : 5, overflow# : 5, conflict# : 9, node#: 7839
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 10/5, route#: 22, violation# : 2, overflow# : 2, conflict# : 4, node#: 7845
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 11/6, route#: 12, violation# : 0, overflow# : 0, conflict# : 0, node#: 7849
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 12/3, route#: 8, violation# : 1, overflow# : 1, conflict# : 2, node#: 7842
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 13/4, route#: 9, violation# : 0, overflow# : 0, conflict# : 0, node#: 7844
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 14/3, route#: 24, violation# : 2, overflow# : 2, conflict# : 4, node#: 7843
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 15/4, route#: 12, violation# : 0, overflow# : 0, conflict# : 0, node#: 7839
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 16/2, route#: 20, violation# : 11, overflow# : 11, conflict# : 15, node#: 7821
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 17/3, route#: 23, violation# : 9, overflow# : 9, conflict# : 12, node#: 7836
+## CPU time: 0:0:1, REAL time: 0:0:2
+ iter = 18/4, route#: 15, violation# : 0, overflow# : 0, conflict# : 0, node#: 7844
+## CPU time: 0:0:2, REAL time: 0:0:2
+ iter = 19/2, route#: 24, violation# : 9, overflow# : 9, conflict# : 13, node#: 7820
+## CPU time: 0:0:2, REAL time: 0:0:2
+ iter = 20/3, route#: 18, violation# : 1, overflow# : 1, conflict# : 2, node#: 7843
+## CPU time: 0:0:2, REAL time: 0:0:3
+ iter = 21/4, route#: 10, violation# : 0, overflow# : 0, conflict# : 0, node#: 7844
+Optimizing...
+...
+
+Done
+
+*** Post Routing Timing Report ***
+=== User constraints ===
+Fmax report
+  User constraint:  12.000MHz, Fmax: 168.435MHz, Clock: PIN_HSE
+  User constraint:  10.000MHz, Fmax: 168.436MHz, Clock: PIN_HSI
+  User constraint: 150.000MHz, Fmax: 168.435MHz, Clock: pll_inst|auto_generated|pll1|clk[0]
+  User constraint: 200.000MHz, Fmax: 207.297MHz, Clock: pll_inst|auto_generated|pll1|clk[3], Restricted Fmax: 200.080MHz
+  User constraint: 200.000MHz, Fmax: 271.370MHz, Clock: rwds_clk, Restricted Fmax: 200.080MHz
+  Clock: pll_inst|auto_generated|pll1|clk[4], Restricted Fmax: 500.000MHz
+
+Clock transfer report:
+  Worst setup:  77.396, with clock PIN_HSE
+  Worst setup:  94.063, with clock PIN_HSI
+  Worst setup:   0.730, with clock pll_inst|auto_generated|pll1|clk[0]
+  Worst setup:   0.176, with clock pll_inst|auto_generated|pll1|clk[3]
+  Worst setup:   1.315, with clock rwds_clk
+  Worst setup:   1.733, from clock pll_inst|auto_generated|pll1|clk[0] to pll_inst|auto_generated|pll1|clk[3]
+  Worst setup:   4.709, from clock pll_inst|auto_generated|pll1|clk[0] to rwds_clk
+  Worst setup:   0.336, from clock pll_inst|auto_generated|pll1|clk[3] to hbus_clk_out
+  Worst setup:   5.200, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[0]
+  Worst setup:   1.658, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[4]
+  Worst setup:   8.592, from clock pll_inst|auto_generated|pll1|clk[3] to rwds_clk
+  Worst setup:   3.438, from clock rwds_clk to pll_inst|auto_generated|pll1|clk[3]
+  Worst setup:   0.177, from clock rwds_clk_src to rwds_clk
+
+  Worst  hold:   0.540, with clock PIN_HSE
+  Worst  hold:   0.540, with clock PIN_HSI
+  Worst  hold:   0.540, with clock pll_inst|auto_generated|pll1|clk[0]
+  Worst  hold:   0.610, with clock pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   0.603, with clock rwds_clk
+  Worst  hold:   1.369, from clock pll_inst|auto_generated|pll1|clk[0] to pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   8.143, from clock pll_inst|auto_generated|pll1|clk[0] to rwds_clk
+  Worst  hold:   0.807, from clock pll_inst|auto_generated|pll1|clk[3] to hbus_clk_out
+  Worst  hold:   2.088, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[0]
+  Worst  hold:   2.916, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[4]
+  Worst  hold:   5.004, from clock pll_inst|auto_generated|pll1|clk[3] to rwds_clk
+  Worst  hold:   3.802, from clock rwds_clk to pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   1.165, from clock rwds_clk_src to rwds_clk
+
+=== Auto constraints ===
+
+
+Coverage report
+  User constraints covered 3370 connections out of 3394 total, coverage: 99.3%
+  Auto constraints covered 3370 connections out of 3394 total, coverage: 99.3%
+
+
+Setup from macro_inst|u_ahb2hbus|out_fifo_rdreq_reg to macro_inst|u_ahb2hbus|out_fifo|auto_generated|rdemp_eq_comp_msb_aeb, clock pll_inst|auto_generated|pll1|clk[3], constraint 5.000, skew -0.066, data 4.344
+  Slack:   0.176
+    Arrival Time:    5.215
+    Required Time:   5.391
+
+*** End Timing Report ***
+
+Mon Nov 10 23:39:04 2025
+Generating batch file: {C:/Wakkk/Practice2024/2025FPGA/AG32VF407/PIO/AgRV_pio/packages/tool-agrv_logic/python_dist/python.exe} {C:/Wakkk/Practice2024/2025FPGA/AG32VF407/PIO/AgRV_pio/packages/tool-agrv_logic/pio/gen_batch} -d 1075838977 -i 0xbff5105000730062aa234371030002b7 -o ./hram_batch.bin --logic-config ./hram.bin --logic-address 0x80007000  --logic-compress
+> 
+> if { [file exists "./${DESIGN}.post.asf"] } {
+  alta::tcl_highlight "Using post-ASF file ${DESIGN}.post.asf.\n"
+  source "./${DESIGN}.post.asf"
+}
+Using post-ASF file hram.post.asf.
+> # pio_begin  >>>>>> DO NOT MODIFY THIS SECTION! >>>>>>
+> # pio_end    <<<<<< DO NOT MODIFY THIS SECTION! <<<<<<
+> ##
+> 
+> date_time
+Mon Nov 10 23:39:05 2025
+> exit
+
+Total 0 fatals, 0 errors, 0 warnings, 94 infos.

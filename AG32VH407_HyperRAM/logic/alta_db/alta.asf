@@ -1,0 +1,134 @@
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3] false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_2~output false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_1~output false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_4~output false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to GPIO5_3~output false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to hbus_csn~output false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to UART0_UARTTXD~output false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to hbus_resetn~output false
+set_instance_assignment -name ENABLE_OPEN_DRAIN -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0] false
+set_instance_assignment -extension -name CLKIN_FREQ -to pll_inst|auto_generated|pll1 12
+set_instance_assignment -extension -name FIXED_COORD -to gclksw_inst|gclk_switch__alta_gclksw {22 4 0}
+set_instance_assignment -extension -name FIXED_COORD -to gclksw_inst|gclk_switch {22 4 5}
+set_location_assignment -to GPIO5_1 PIN_17
+set_location_assignment -to GPIO5_2 PIN_20
+set_location_assignment -to GPIO5_3 PIN_21
+set_location_assignment -to GPIO5_4 PIN_23
+set_location_assignment -to PIN_HSE PIN_HSE
+set_location_assignment -to PIN_HSI PIN_HSI
+set_location_assignment -to PIN_OSC PIN_OSC
+set_location_assignment -to UART0_UARTRXD PIN_43
+set_location_assignment -to UART0_UARTTXD PIN_42
+set_location_assignment -to hbus_adq[0] HRAM_DQ0
+set_location_assignment -to hbus_adq[1] HRAM_DQ1
+set_location_assignment -to hbus_adq[2] HRAM_DQ2
+set_location_assignment -to hbus_adq[3] HRAM_DQ3
+set_location_assignment -to hbus_adq[4] HRAM_DQ4
+set_location_assignment -to hbus_adq[5] HRAM_DQ5
+set_location_assignment -to hbus_adq[6] HRAM_DQ6
+set_location_assignment -to hbus_adq[7] HRAM_DQ7
+set_location_assignment -to hbus_clk_out HRAM_CK
+set_location_assignment -to hbus_csn HRAM_CSN
+set_location_assignment -to hbus_resetn HRAM_RESETN
+set_location_assignment -to hbus_rwds HRAM_RWDS
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[3] {14 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[3] {14 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[3] {14 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5014_Y5011_N0 {14 11}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5014_Y5011_N0 {14 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5014_Y5011_N1 {14 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__L~reg {14 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__H~reg {14 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__CLKDEL {14 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[3]__DDIOMUX {14 12}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5014_Y5012_N0 {14 12}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5014_Y5012_N0 {14 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[2] {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[1] {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[2] {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[2] {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[1] {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[1] {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5015_Y5011_N0 {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5015_Y5011_N0 {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5015_Y5011_N1 {15 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__L~reg {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__H~reg {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__CLKDEL {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__DDIOMUX {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__H~reg {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__CLKDEL {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[1]__DDIOMUX {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[2]__L~reg {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5015_Y5012_N0 {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5015_Y5012_N0 {15 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[0] {16 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[0] {16 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[0] {16 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5016_Y5011_N0 {16 11}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5016_Y5011_N0 {16 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5016_Y5011_N1 {16 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__L~reg {16 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__H~reg {16 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__CLKDEL {16 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[0]__DDIOMUX {16 12}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5016_Y5012_N0 {16 12}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5016_Y5012_N0 {16 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__L~reg {17 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__H~reg {17 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__CLKDEL {17 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__DDIOMUX {17 12}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5017_Y5012_N0 {17 12}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5017_Y5012_N0 {17 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[5] {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[4] {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[5] {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[5] {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[4] {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[4] {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5018_Y5011_N0 {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5018_Y5011_N0 {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5018_Y5011_N1 {18 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__L~reg {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__H~reg {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__CLKDEL {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__DDIOMUX {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__H~reg {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__CLKDEL {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[4]__DDIOMUX {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[5]__L~reg {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5018_Y5012_N0 {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5018_Y5012_N0 {18 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[7] {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[6] {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[7] {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_latch_l[7] {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_l[6] {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|input_cell_h[6] {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5019_Y5011_N0 {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5019_Y5011_N0 {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5019_Y5011_N1 {19 11}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__L~reg {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__H~reg {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__CLKDEL {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__DDIOMUX {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__H~reg {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__CLKDEL {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[6]__DDIOMUX {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].gen_adq[0].ddio_adq|auto_generated|ddio_outa[7]__L~reg {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5019_Y5012_N0 {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5019_Y5012_N0 {19 12}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__L~reg {20 3}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__H~reg {20 3}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__CLKDEL {20 3}
+set_instance_assignment -extension -name FIXED_COORD -to macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__DDIOMUX {20 3}
+set_instance_assignment -extension -name FIXED_COORD -to clken_ctrl_X5020_Y5003_N0 {20 3}
+set_instance_assignment -extension -name FIXED_COORD -to asyncreset_ctrl_X5020_Y5003_N0 {20 3}

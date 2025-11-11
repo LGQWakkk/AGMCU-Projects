@@ -1,0 +1,96 @@
+Info: Rename duplicated module cell alta_rv32 to alta_rv32_duplicated at ./alta_db/flatten.vx:1.
+Info: Removing bbox feeder slice gpio5_io_in[1] driving BBOX rv32|gpio5_io_in[1].
+Info: Removing bbox feeder slice gpio5_io_in[2] driving BBOX rv32|gpio5_io_in[2].
+Info: Removing bbox feeder slice gpio5_io_in[3] driving BBOX rv32|gpio5_io_in[3].
+Info: Removing bbox feeder slice gpio5_io_in[4] driving BBOX rv32|gpio5_io_in[4].
+Info: Removing bbox feeder slice gpio5_io_out_data[1] driven by BBOX rv32|gpio5_io_out_data[1].
+Info: Removing bbox feeder slice gpio5_io_out_data[2] driven by BBOX rv32|gpio5_io_out_data[2].
+Info: Removing bbox feeder slice gpio5_io_out_data[3] driven by BBOX rv32|gpio5_io_out_data[3].
+Info: Removing bbox feeder slice gpio5_io_out_data[4] driven by BBOX rv32|gpio5_io_out_data[4].
+Info: Removing bbox feeder slice gpio5_io_out_en[1] driven by BBOX rv32|gpio5_io_out_en[1].
+Info: Removing bbox feeder slice gpio5_io_out_en[2] driven by BBOX rv32|gpio5_io_out_en[2].
+Info: Removing bbox feeder slice gpio5_io_out_en[3] driven by BBOX rv32|gpio5_io_out_en[3].
+Info: Removing bbox feeder slice gpio5_io_out_en[4] driven by BBOX rv32|gpio5_io_out_en[4].
+Info: Removing bbox feeder slice gpio6_io_in[1] driving BBOX rv32|gpio6_io_in[1].
+Info: Removing bbox feeder slice gpio7_io_out_data[6] driven by BBOX rv32|gpio7_io_out_data[6].
+Info: Removing bbox feeder slice gpio7_io_out_en[6] driven by BBOX rv32|gpio7_io_out_en[6].
+Info: Removing bbox feeder slice macro_inst|u_ahb2hbus|ahb_hreadyout~_wirecell driving BBOX rv32|mem_ahb_hreadyout inverted.
+Info: Removing bbox feeder slice macro_inst|u_ahb2hbus|dma_ahb_addr[3]~feeder driven by BBOX rv32|mem_ahb_haddr[3].
+Info: Removing bbox feeder slice macro_inst|u_ahb2hbus|dma_write~_wirecell driving BBOX rv32|slave_ahb_hwrite inverted.
+Info: Removing bbox feeder slice sys_ctrl_clkSource[0] driven by BBOX rv32|sys_ctrl_clkSource[0].
+Info: Removing bbox feeder slice sys_ctrl_clkSource[1] driven by BBOX rv32|sys_ctrl_clkSource[1].
+Info: Located 4 logic slices for pin hbus_rwds, loc: (20,3), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[4], loc: (18,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[5], loc: (18,12), 4 => 7.
+Info: Located 4 logic slices for pin hbus_adq[6], loc: (19,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[7], loc: (19,12), 4 => 7.
+Info: Located 4 logic slices for pin hbus_adq[0], loc: (16,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[1], loc: (15,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_adq[2], loc: (15,12), 4 => 7.
+Info: Located 4 logic slices for pin hbus_adq[3], loc: (14,12), 0 => 3.
+Info: Located 4 logic slices for pin hbus_clk_out, loc: (17,12), 0 => 3.
+Info: Instance gclksw_inst|gclk_switch is identified as a clock switch.
+Info: Found dd input register for pad hbus_adq[2] in tile pos X1_Y1_N24, X1_Y1_N20, and X1_Y1_N22.
+Info: Located 3 logic slices for pin hbus_adq[2], loc: (15,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[0] in tile pos X1_Y1_N12, X1_Y1_N28, and X1_Y1_N0.
+Info: Located 3 logic slices for pin hbus_adq[0], loc: (16,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[3] in tile pos X1_Y1_N26, X1_Y1_N4, and X1_Y1_N10.
+Info: Located 3 logic slices for pin hbus_adq[3], loc: (14,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[1] in tile pos X1_Y1_N16, X1_Y1_N6, and X1_Y1_N18.
+Info: Located 3 logic slices for pin hbus_adq[1], loc: (15,11), 3 => 5.
+Info: Found dd input register for pad hbus_adq[5] in tile pos X1_Y4_N0, X1_Y4_N22, and X1_Y4_N2.
+Info: Located 3 logic slices for pin hbus_adq[5], loc: (18,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[4] in tile pos X1_Y4_N10, X1_Y4_N8, and X1_Y4_N12.
+Info: Located 3 logic slices for pin hbus_adq[4], loc: (18,11), 3 => 5.
+Info: Found dd input register for pad hbus_adq[7] in tile pos X1_Y6_N12, X1_Y6_N28, and X1_Y6_N30.
+Info: Located 3 logic slices for pin hbus_adq[7], loc: (19,11), 0 => 2.
+Info: Found dd input register for pad hbus_adq[6] in tile pos X1_Y6_N10, X1_Y6_N24, and X1_Y6_N4.
+Info: Located 3 logic slices for pin hbus_adq[6], loc: (19,11), 3 => 5.
+Info: Found tie LOW cell gpio5_io_in[0].
+Info: Found GCLK net auto_generated_inst.hbo_22_fe662e38865840d9_bp (2).
+Info: Found GCLK net sys_resetn~clkctrl_outclk (2).
+Info: Found GCLK net macro_inst|u_ahb2hbus|ahb_rstn_reg[6]~clkctrl_outclk (26).
+Info: Found GCLK net hbus_rwds~inputclkctrl_outclk (18).
+Info: Found GCLK net auto_generated_inst.hbo_22_e4adba1011d8c646_bp (44).
+Info: Found GCLK net auto_generated_inst.hbo_22_f9ff3d300b43c0f2_bp (56).
+Info: Fixing net rv32.resetn_out, from rv32|resetn_out to gclksw_inst|gclk_switch__alta_gclksw|resetn.
+Info: Fixing net PIN_HSE~input_o, from PIN_HSE~input|combout to gclksw_inst|gclk_switch__alta_gclksw|clkin1.
+Info: Fixing net gclksw_inst|gclk_switch__alta_gclksw__clkout, from gclksw_inst|gclk_switch__alta_gclksw|clkout to rv32|sys_clk.
+Info: Fixing net auto_generated_inst.hbo_13_5900303cbdd1b4f4_bp, from pll_inst|auto_generated|pll1|lock to rv32|sys_ctrl_pllReady.
+Info: Slice gpio5_io_in[5] is removed.
+Info: Slice gpio6_io_in[0] is removed.
+Info: Slice gpio5_io_in[6] is removed.
+Info: Slice gpio5_io_in[7] is removed.
+Info: Slice ~QUARTUS_CREATED_GND~I is removed.
+Info: Slice gpio6_io_in[4] is removed.
+Info: Slice gpio6_io_in[5] is removed.
+Info: Slice gpio6_io_in[3] is removed.
+Info: Slice gpio6_io_in[6] is removed.
+Info: Slice gpio6_io_in[2] is removed.
+Info: Slice gpio6_io_in[7] is removed.
+Info: Slice ~VCC is removed.
+Info: Slice ~GND is removed.
+Info: Top level output port GPIO5_1 is identified as an inout.
+Info: Top level output port GPIO5_2 is identified as an inout.
+Info: Top level output port GPIO5_3 is identified as an inout.
+Info: Top level output port GPIO5_4 is identified as an inout.
+Info: Top level output port hbus_rwds is identified as an inout.
+Info: Top level output port hbus_adq[7] is identified as an inout.
+Info: Top level output port hbus_adq[6] is identified as an inout.
+Info: Top level output port hbus_adq[5] is identified as an inout.
+Info: Top level output port hbus_adq[4] is identified as an inout.
+Info: Top level output port hbus_adq[3] is identified as an inout.
+Info: Top level output port hbus_adq[2] is identified as an inout.
+Info: Top level output port hbus_adq[1] is identified as an inout.
+Info: Top level output port hbus_adq[0] is identified as an inout.
+Info: Auto constraint PLL: create_generated_clock -name pll_inst|auto_generated|pll1|clk[0] -divide_by 2 -multiply_by 25 -add -source PIN_HSE -master_clock PIN_HSE pll_inst|auto_generated|pll1|clkout0.
+Info: Auto constraint PLL: create_generated_clock -name pll_inst|auto_generated|pll1|clk[3] -divide_by 3 -multiply_by 50 -add -source PIN_HSE -master_clock PIN_HSE pll_inst|auto_generated|pll1|clkout3.
+Info: Auto constraint PLL: create_generated_clock -name pll_inst|auto_generated|pll1|clk[4] -divide_by 3 -multiply_by 50 -phase 90.000000 -add -source PIN_HSE -master_clock PIN_HSE pll_inst|auto_generated|pll1|clkout4.
+Info: hbus_rwds is identified as a bidirectional clock.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__H~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_clk|auto_generated|ddio_outa[0]__L~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__H~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|ddio_outa[0]__L~reg|Q is identified as a clock gate signal.
+Info: macro_inst|u_ahb2hbus|gen_ddio[0].ddio_rwds|auto_generated|dffe1a[0]|Q is identified as a clock gate signal.
+
+Total 0 fatals, 0 errors, 0 warnings, 94 infos.

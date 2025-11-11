@@ -1,0 +1,14 @@
+Partition Merge Status : Successful - Mon Nov 10 23:37:28 2025
+Quartus II 64-Bit Version : 13.1.0 Build 162 10/23/2013 SJ Full Version
+Revision Name : hram
+Top-level Entity Name : hram
+Family : Cyclone IV E
+Total logic elements : 733
+    Total combinational functions : 576
+    Dedicated logic registers : 513
+Total registers : 533
+Total pins : 21
+Total virtual pins : 34
+Total memory bits : 8,704
+Embedded Multiplier 9-bit elements : 0
+Total PLLs : 1

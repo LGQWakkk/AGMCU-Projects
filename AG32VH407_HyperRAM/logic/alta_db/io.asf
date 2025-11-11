@@ -1,0 +1,42 @@
+set_location_assignment -to GPIO5_1 PIN_17
+set_location_assignment -to GPIO5_2 PIN_20
+set_location_assignment -to GPIO5_3 PIN_21
+set_location_assignment -to GPIO5_4 PIN_23
+set_location_assignment -to PIN_HSE PIN_HSE
+set_location_assignment -to PIN_HSI PIN_HSI
+set_location_assignment -to PIN_OSC PIN_OSC
+set_location_assignment -to UART0_UARTRXD PIN_43
+set_location_assignment -to UART0_UARTTXD PIN_42
+set_location_assignment -to hbus_adq[7] HRAM_DQ7
+set_location_assignment -to hbus_adq[6] HRAM_DQ6
+set_location_assignment -to hbus_adq[5] HRAM_DQ5
+set_location_assignment -to hbus_adq[4] HRAM_DQ4
+set_location_assignment -to hbus_adq[3] HRAM_DQ3
+set_location_assignment -to hbus_adq[2] HRAM_DQ2
+set_location_assignment -to hbus_adq[1] HRAM_DQ1
+set_location_assignment -to hbus_adq[0] HRAM_DQ0
+set_location_assignment -to hbus_clk_out HRAM_CK
+set_location_assignment -to hbus_csn HRAM_CSN
+set_location_assignment -to hbus_resetn HRAM_RESETN
+set_location_assignment -to hbus_rwds HRAM_RWDS
+set_instance_assignment -name IO_STANDARD -to GPIO5_1 "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to GPIO5_2 "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to GPIO5_3 "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to GPIO5_4 "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to PIN_HSE "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to PIN_HSI "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to PIN_OSC "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to UART0_UARTRXD "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to UART0_UARTTXD "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[7] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[6] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[5] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[4] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[3] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[2] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[1] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_adq[0] "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_clk_out "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_csn "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_resetn "3.3-V LVTTL"
+set_instance_assignment -name IO_STANDARD -to hbus_rwds "3.3-V LVTTL"

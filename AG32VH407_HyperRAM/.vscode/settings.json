@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "board.h": "c",
+        "hram.h": "c",
+        "type_traits": "c",
+        "compare": "c",
+        "limits": "c",
+        "new": "c"
+    }
+}

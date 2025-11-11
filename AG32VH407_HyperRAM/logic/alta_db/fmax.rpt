@@ -1,0 +1,54 @@
+Fmax report
+  User constraint:  12.000MHz, Fmax: 168.435MHz, Clock: PIN_HSE
+  User constraint:  10.000MHz, Fmax: 168.436MHz, Clock: PIN_HSI
+  User constraint: 150.000MHz, Fmax: 168.435MHz, Clock: pll_inst|auto_generated|pll1|clk[0]
+  User constraint: 200.000MHz, Fmax: 207.297MHz, Clock: pll_inst|auto_generated|pll1|clk[3], Restricted Fmax: 200.080MHz
+  User constraint: 200.000MHz, Fmax: 271.370MHz, Clock: rwds_clk, Restricted Fmax: 200.080MHz
+  Clock: pll_inst|auto_generated|pll1|clk[4], Restricted Fmax: 500.000MHz
+
+
+
+Setup from macro_inst|u_ahb2hbus|out_fifo_rdreq_reg to macro_inst|u_ahb2hbus|out_fifo|auto_generated|rdemp_eq_comp_msb_aeb, clock pll_inst|auto_generated|pll1|clk[3], constraint 5.000, skew -0.066, data 4.344
+  Slack:   0.176
+    Arrival Time:    5.215
+        0.000    0.000   R                         Launch Clock Edge
+      Launch Clock Path:
+        0.000    0.000   RR                             hram|PIN_HSE =>                      PIN_HSE~input|padio 
+        1.309    1.309   RR                      PIN_HSE~input|padio =>                    PIN_HSE~input|combout 
+        1.546    0.237   RR                    PIN_HSE~input|combout =>       pll_inst|auto_generated|pll1|clkin 
+      Compensation Path:
+       -2.390   -3.936   RR       pll_inst|auto_generated|pll1|clkfb =>    pll_inst|auto_generated|pll1|clkfbout 
+       -2.390   -0.000   RR    pll_inst|auto_generated|pll1|clkfbout =>       pll_inst|auto_generated|pll1|clkfb 
+      Compensation Path End
+       -1.410    0.980   RR       pll_inst|auto_generated|pll1|clkin =>     pll_inst|auto_generated|pll1|clkout3 D
+       -1.042    0.368   RR     pll_inst|auto_generated|pll1|clkout3 =>             hbus_clk_out_data_gclk|inclk D
+       -1.042    0.000   RR             hbus_clk_out_data_gclk|inclk =>            hbus_clk_out_data_gclk|outclk 
+        0.509    1.551   RR            hbus_clk_out_data_gclk|outclk =>               clken_ctrl_X53_Y4_N0|ClkIn 
+        0.657    0.148   RR               clken_ctrl_X53_Y4_N0|ClkIn =>              clken_ctrl_X53_Y4_N0|ClkOut 
+        0.790    0.133   RR              clken_ctrl_X53_Y4_N0|ClkOut => macro_inst|u_ahb2hbus|out_fifo_rdreq_reg|Clk 
+      Data Path:
+        1.025    0.235   RF macro_inst|u_ahb2hbus|out_fifo_rdreq_reg|Clk => macro_inst|u_ahb2hbus|out_fifo_rdreq_reg|Q D
+        2.382    1.357   FF macro_inst|u_ahb2hbus|out_fifo_rdreq_reg|Q => macro_inst|u_ahb2hbus|out_fifo_rdreq~0|C 
+        2.708    0.326   FF macro_inst|u_ahb2hbus|out_fifo_rdreq~0|C => macro_inst|u_ahb2hbus|out_fifo_rdreq~0|LutOut 
+        4.108    1.400   FF macro_inst|u_ahb2hbus|out_fifo_rdreq~0|LutOut => macro_inst|u_ahb2hbus|out_fifo|auto_generated|rs_dgwp|dffpipe12|dffe14a[6]|D 
+        4.216    0.108   FF macro_inst|u_ahb2hbus|out_fifo|auto_generated|rs_dgwp|dffpipe12|dffe14a[6]|D => macro_inst|u_ahb2hbus|out_fifo|auto_generated|rs_dgwp|dffpipe12|dffe14a[6]|LutOut 
+        5.215    0.999   FF macro_inst|u_ahb2hbus|out_fifo|auto_generated|rs_dgwp|dffpipe12|dffe14a[6]|LutOut => macro_inst|u_ahb2hbus|out_fifo|auto_generated|rdemp_eq_comp_msb_aeb|D E
+    Required Time:   5.391
+        5.000    5.000   R                          Latch Clock Edge
+      Latch Clock Path:
+        5.000    0.000   RR                             hram|PIN_HSE =>                      PIN_HSE~input|padio 
+        6.309    1.309   RR                      PIN_HSE~input|padio =>                    PIN_HSE~input|combout 
+        6.536    0.227   RR                    PIN_HSE~input|combout =>       pll_inst|auto_generated|pll1|clkin 
+      Compensation Path:
+        2.600   -3.936   RR       pll_inst|auto_generated|pll1|clkfb =>    pll_inst|auto_generated|pll1|clkfbout 
+        2.600   -0.000   RR    pll_inst|auto_generated|pll1|clkfbout =>       pll_inst|auto_generated|pll1|clkfb 
+      Compensation Path End
+        3.580    0.980   RR       pll_inst|auto_generated|pll1|clkin =>     pll_inst|auto_generated|pll1|clkout3 D
+        3.935    0.355   RR     pll_inst|auto_generated|pll1|clkout3 =>             hbus_clk_out_data_gclk|inclk D
+        3.935    0.000   RR             hbus_clk_out_data_gclk|inclk =>            hbus_clk_out_data_gclk|outclk 
+        5.445    1.510   RR            hbus_clk_out_data_gclk|outclk =>               clken_ctrl_X54_Y1_N0|ClkIn 
+        5.593    0.148   RR               clken_ctrl_X54_Y1_N0|ClkIn =>              clken_ctrl_X54_Y1_N0|ClkOut 
+        5.724    0.131   RR              clken_ctrl_X54_Y1_N0|ClkOut => macro_inst|u_ahb2hbus|out_fifo|auto_generated|rdemp_eq_comp_msb_aeb|Clk 
+        5.368   -0.356   R                                     Setup
+        5.391    0.023                               Clock Variation
+

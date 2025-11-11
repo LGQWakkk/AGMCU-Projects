@@ -1,0 +1,16 @@
+Fitter Status : Successful - Mon Nov 10 23:37:46 2025
+Quartus II 64-Bit Version : 13.1.0 Build 162 10/23/2013 SJ Full Version
+Revision Name : hram
+Top-level Entity Name : hram
+Family : Cyclone IV E
+Device : EP4CE75F29C8
+Timing Models : Final
+Total logic elements : 694 / 75,408 ( < 1 % )
+    Total combinational functions : 580 / 75,408 ( < 1 % )
+    Dedicated logic registers : 513 / 75,408 ( < 1 % )
+Total registers : 533
+Total pins : 21 / 427 ( 5 % )
+Total virtual pins : 34
+Total memory bits : 8,704 / 2,810,880 ( < 1 % )
+Embedded Multiplier 9-bit elements : 0 / 400 ( 0 % )
+Total PLLs : 1 / 4 ( 25 % )

@@ -1,0 +1,329 @@
+------------------------------------------------------------
+TimeQuest Timing Analyzer Summary
+------------------------------------------------------------
+
+Type  : Slow 1200mV 85C Model Setup 'hbus_clk_out'
+Slack : -2.965
+TNS   : -17.367
+
+Type  : Slow 1200mV 85C Model Setup 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.310
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Setup 'rwds_clk'
+Slack : 0.492
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Setup 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 1.592
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Setup 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 1.732
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Setup 'PIN_HSI'
+Slack : 94.926
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'PIN_HSI'
+Slack : -0.009
+TNS   : -0.009
+
+Type  : Slow 1200mV 85C Model Hold 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : -0.009
+TNS   : -0.009
+
+Type  : Slow 1200mV 85C Model Hold 'rwds_clk'
+Slack : 0.322
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.445
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'hbus_clk_out'
+Slack : 1.381
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Hold 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 2.259
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Recovery 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.792
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Recovery 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 2.424
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Recovery 'rwds_clk'
+Slack : 4.842
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Recovery 'PIN_HSI'
+Slack : 95.758
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Removal 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 1.652
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Removal 'PIN_HSI'
+Slack : 2.384
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Removal 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 2.384
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Removal 'rwds_clk'
+Slack : 5.134
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'hbus_clk_out'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'rwds_clk'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 2.465
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'PIN_HSE'
+Slack : 41.538
+TNS   : 0.000
+
+Type  : Slow 1200mV 85C Model Minimum Pulse Width 'PIN_HSI'
+Slack : 49.636
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'hbus_clk_out'
+Slack : -2.782
+TNS   : -16.166
+
+Type  : Slow 1200mV 0C Model Setup 'rwds_clk'
+Slack : 0.358
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.582
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 1.882
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 1.922
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Setup 'PIN_HSI'
+Slack : 95.256
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'PIN_HSI'
+Slack : -0.015
+TNS   : -0.022
+
+Type  : Slow 1200mV 0C Model Hold 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : -0.015
+TNS   : -0.022
+
+Type  : Slow 1200mV 0C Model Hold 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.395
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'rwds_clk'
+Slack : 0.399
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'hbus_clk_out'
+Slack : 1.423
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Hold 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 2.168
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Recovery 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.956
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Recovery 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 2.757
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Recovery 'rwds_clk'
+Slack : 4.696
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Recovery 'PIN_HSI'
+Slack : 96.091
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Removal 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 1.481
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Removal 'PIN_HSI'
+Slack : 2.179
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Removal 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 2.179
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Removal 'rwds_clk'
+Slack : 5.359
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'hbus_clk_out'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'rwds_clk'
+Slack : 0.518
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 2.465
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'PIN_HSE'
+Slack : 41.532
+TNS   : 0.000
+
+Type  : Slow 1200mV 0C Model Minimum Pulse Width 'PIN_HSI'
+Slack : 49.634
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'hbus_clk_out'
+Slack : -1.067
+TNS   : -4.944
+
+Type  : Fast 1200mV 0C Model Setup 'rwds_clk'
+Slack : -0.428
+TNS   : -2.661
+
+Type  : Fast 1200mV 0C Model Setup 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 1.851
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 2.825
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 4.510
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Setup 'PIN_HSI'
+Slack : 97.844
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'PIN_HSI'
+Slack : -0.005
+TNS   : -0.005
+
+Type  : Fast 1200mV 0C Model Hold 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : -0.005
+TNS   : -0.005
+
+Type  : Fast 1200mV 0C Model Hold 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.182
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'rwds_clk'
+Slack : 0.182
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'hbus_clk_out'
+Slack : 1.632
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Hold 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 1.684
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Recovery 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 1.779
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Recovery 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 4.834
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Recovery 'rwds_clk'
+Slack : 5.888
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Recovery 'PIN_HSI'
+Slack : 98.168
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Removal 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.701
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Removal 'PIN_HSI'
+Slack : 1.073
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Removal 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 1.073
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Removal 'rwds_clk'
+Slack : 5.022
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'hbus_clk_out'
+Slack : 0.999
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[3]'
+Slack : 0.999
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[4]'
+Slack : 0.999
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'rwds_clk'
+Slack : 0.999
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'pll_inst|auto_generated|pll1|clk[0]'
+Slack : 3.086
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'PIN_HSE'
+Slack : 41.068
+TNS   : 0.000
+
+Type  : Fast 1200mV 0C Model Minimum Pulse Width 'PIN_HSI'
+Slack : 49.209
+TNS   : 0.000
+
+------------------------------------------------------------

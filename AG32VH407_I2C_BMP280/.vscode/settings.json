@@ -1,0 +1,10 @@
+{
+    "files.associations": {
+        "example.h": "c",
+        "board.h": "c",
+        "math.h": "c",
+        "main.h": "c",
+        "bmp280.h": "c",
+        "stdint.h": "c"
+    }
+}

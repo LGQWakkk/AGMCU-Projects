@@ -1,0 +1,65 @@
+=== User constraints ===
+
+Clock transfer report:
+  Worst  hold:   0.540, with clock PIN_HSE
+  Worst  hold:   0.540, with clock PIN_HSI
+  Worst  hold:   0.540, with clock pll_inst|auto_generated|pll1|clk[0]
+  Worst  hold:   0.610, with clock pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   0.603, with clock rwds_clk
+  Worst  hold:   1.369, from clock pll_inst|auto_generated|pll1|clk[0] to pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   8.143, from clock pll_inst|auto_generated|pll1|clk[0] to rwds_clk
+  Worst  hold:   0.807, from clock pll_inst|auto_generated|pll1|clk[3] to hbus_clk_out
+  Worst  hold:   2.088, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[0]
+  Worst  hold:   2.916, from clock pll_inst|auto_generated|pll1|clk[3] to pll_inst|auto_generated|pll1|clk[4]
+  Worst  hold:   5.004, from clock pll_inst|auto_generated|pll1|clk[3] to rwds_clk
+  Worst  hold:   3.802, from clock rwds_clk to pll_inst|auto_generated|pll1|clk[3]
+  Worst  hold:   1.165, from clock rwds_clk_src to rwds_clk
+
+=== Auto constraints ===
+Coverage report
+  User constraints covered 3370 connections out of 3394 total, coverage: 99.3%
+  Auto constraints covered 3370 connections out of 3394 total, coverage: 99.3%
+
+
+Hold from macro_inst|u_ahb2hbus|out_fifo_data[1] to macro_inst|u_ahb2hbus|out_fifo|auto_generated|fifo_ram|ram_block11a0, clock pll_inst|auto_generated|pll1|clk[0], constraint 0.000, skew -0.108, data 0.806
+  Slack:   0.540
+    Arrival Time:    1.690
+        0.000    0.000   R                         Launch Clock Edge
+      Launch Clock Path:
+        0.000    0.000   RR                             hram|PIN_HSE =>                      PIN_HSE~input|padio 
+        1.309    1.309   RR                      PIN_HSE~input|padio =>                    PIN_HSE~input|combout 
+        1.536    0.227   RR                    PIN_HSE~input|combout =>       pll_inst|auto_generated|pll1|clkin 
+      Compensation Path:
+       -2.400   -3.936   RR       pll_inst|auto_generated|pll1|clkfb =>    pll_inst|auto_generated|pll1|clkfbout 
+       -2.400   -0.000   RR    pll_inst|auto_generated|pll1|clkfbout =>       pll_inst|auto_generated|pll1|clkfb 
+      Compensation Path End
+       -1.420    0.980   RR       pll_inst|auto_generated|pll1|clkin =>     pll_inst|auto_generated|pll1|clkout0 D
+       -1.420    0.000   RR     pll_inst|auto_generated|pll1|clkout0 => gclksw_inst|gclk_switch__alta_gclksw|clkin2 D
+       -1.018    0.402   RR gclksw_inst|gclk_switch__alta_gclksw|clkin2 => gclksw_inst|gclk_switch__alta_gclksw|clkout 
+       -0.905    0.113   RR gclksw_inst|gclk_switch__alta_gclksw|clkout =>            gclksw_inst|gclk_switch|inclk 
+       -0.905    0.000   RR            gclksw_inst|gclk_switch|inclk =>           gclksw_inst|gclk_switch|outclk 
+        0.605    1.510   RR           gclksw_inst|gclk_switch|outclk =>               clken_ctrl_X62_Y2_N0|ClkIn 
+        0.753    0.148   RR               clken_ctrl_X62_Y2_N0|ClkIn =>              clken_ctrl_X62_Y2_N0|ClkOut 
+        0.884    0.131   RR              clken_ctrl_X62_Y2_N0|ClkOut => macro_inst|u_ahb2hbus|out_fifo_data[1]|Clk 
+      Data Path:
+        1.099    0.215   RR macro_inst|u_ahb2hbus|out_fifo_data[1]|Clk => macro_inst|u_ahb2hbus|out_fifo_data[1]|Q D
+        1.690    0.591   RR macro_inst|u_ahb2hbus|out_fifo_data[1]|Q => macro_inst|u_ahb2hbus|out_fifo|auto_generated|fifo_ram|ram_block11a0|DataInA[1] E
+    Required Time:   1.150
+        0.000    0.000   R                          Latch Clock Edge
+      Latch Clock Path:
+        0.000    0.000   RR                             hram|PIN_HSE =>                      PIN_HSE~input|padio 
+        1.309    1.309   RR                      PIN_HSE~input|padio =>                    PIN_HSE~input|combout 
+        1.546    0.237   RR                    PIN_HSE~input|combout =>       pll_inst|auto_generated|pll1|clkin 
+      Compensation Path:
+       -2.390   -3.936   RR       pll_inst|auto_generated|pll1|clkfb =>    pll_inst|auto_generated|pll1|clkfbout 
+       -2.390   -0.000   RR    pll_inst|auto_generated|pll1|clkfbout =>       pll_inst|auto_generated|pll1|clkfb 
+      Compensation Path End
+       -1.410    0.980   RR       pll_inst|auto_generated|pll1|clkin =>     pll_inst|auto_generated|pll1|clkout0 D
+       -1.410    0.000   RR     pll_inst|auto_generated|pll1|clkout0 => gclksw_inst|gclk_switch__alta_gclksw|clkin2 D
+       -1.008    0.402   RR gclksw_inst|gclk_switch__alta_gclksw|clkin2 => gclksw_inst|gclk_switch__alta_gclksw|clkout 
+       -0.895    0.113   RR gclksw_inst|gclk_switch__alta_gclksw|clkout =>            gclksw_inst|gclk_switch|inclk 
+       -0.895    0.000   RR            gclksw_inst|gclk_switch|inclk =>           gclksw_inst|gclk_switch|outclk 
+        0.776    1.671   RR           gclksw_inst|gclk_switch|outclk => macro_inst|u_ahb2hbus|out_fifo|auto_generated|fifo_ram|ram_block11a0|Clk0 
+        1.160    0.384   R                                      Hold
+        1.150   -0.010                               Clock Variation
+
